@@ -35,6 +35,7 @@ Ueberspringt Hintergrund und Sperrbildschirm.
 #Requires -Version 5.1
 #Requires -RunAsAdministrator
 
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSReviewUnusedParameter', '')]
 [CmdletBinding()]
 param(
     [string]$Hintergrund     = 'C:\Users\Public\10020115_WinScripts\Win11_C\Bilder\Hintergrund\Desktop.png',
