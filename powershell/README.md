@@ -12,4 +12,4 @@ Als normaler Benutzer ausführen. Skripte mit Systemzugriff vorher in einer Test
 
 ## Dokumentation
 
-[Überblick](https://github.com/pkr-lab/pkr-lab-docs/blob/main/PowerShell/index.md) · [Installation](https://github.com/pkr-lab/pkr-lab-docs/blob/main/PowerShell/installation.md) · [Konfiguration](https://github.com/pkr-lab/pkr-lab-docs/blob/main/PowerShell/konfiguration.md) · [Nutzung](https://github.com/pkr-lab/pkr-lab-docs/blob/main/PowerShell/nutzung.md) · [Releases](https://github.com/pkr-lab/pkr-lab-docs/blob/main/PowerShell/releases.md)
+[Überblick](https://github.com/pkr-lab/docs/blob/main/PowerShell/index.md) · [Installation](https://github.com/pkr-lab/docs/blob/main/PowerShell/00000_Einrichtung/00001_Installation.md) · [Konfiguration](https://github.com/pkr-lab/docs/blob/main/PowerShell/00000_Einrichtung/00002_Konfiguration.md) · [Nutzung](https://github.com/pkr-lab/docs/blob/main/PowerShell/01000_Nutzung/01004_Nutzung.md) · [Releases](https://github.com/pkr-lab/docs/blob/main/PowerShell/03000_Releases/03001_Releases.md)
