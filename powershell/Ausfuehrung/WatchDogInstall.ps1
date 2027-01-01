@@ -55,6 +55,14 @@ if (-not (Test-Path $ScriptPath)) {
     Write-Warning "Bitte sicherstellen, dass der Pfad korrekt ist, bevor der Task registriert wird."
 }
 
+# Die Aufgabe laeuft mit hoechsten Rechten: Nur Administratoren duerfen die Skripte aendern
+if (Test-IsAdmin) {
+    Protect-ScriptOrdner
+} elseif (-not (Test-ScriptOrdnerGeschuetzt)) {
+    Write-Error "Skriptordner ist nicht geschuetzt. Zuerst StartupTaskInstall.ps1 als Administrator ausfuehren."
+    exit 3
+}
+
 # ---------------------------------------------------------
 # 2) Alte Aufgabe entfernen (falls vorhanden)
 # ---------------------------------------------------------

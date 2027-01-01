@@ -29,6 +29,11 @@ param(
 
 $ErrorActionPreference = "Stop"
 
+Import-Module (Join-Path $PSScriptRoot '..\Common.psm1') -ErrorAction Stop
+
+# Die Aufgabe laeuft als SYSTEM: Nur Administratoren duerfen die Skripte aendern
+Protect-ScriptOrdner
+
 if (-not (Test-Path -LiteralPath $ScriptPath)) {
     Write-Warning "Startskript nicht gefunden: $ScriptPath"
     Write-Warning "Die Aufgabe wird trotzdem angelegt; das Skript muss spaetestens zum naechsten Start dort liegen."

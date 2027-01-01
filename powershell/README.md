@@ -8,7 +8,7 @@ Skriptsammlung für die Windows-Administration der DLRG-Jugend Andernach: Update
 powershell.exe -ExecutionPolicy Bypass -File .\Ausfuehrung\WatchDogInstall.ps1
 ```
 
-Als normaler Benutzer ausführen. Skripte mit Systemzugriff vorher in einer Testumgebung prüfen.
+Zuerst `.\Ausfuehrung\StartupTaskInstall.ps1` als Administrator (schützt den Skriptordner), dann den Watchdog als normaler Benutzer einrichten. Dieser Benutzer braucht lokale Administratorrechte. Skripte mit Systemzugriff vorher in einer Testumgebung prüfen.
 
 ## Dokumentation
 
