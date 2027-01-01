@@ -30,6 +30,69 @@ function Get-InstalledProgram {
     }
 }
 
+function Protect-ScriptOrdner {
+    param([string]$Pfad = 'C:\Users\Public\10020115_WinScripts')
+
+    $logs = Join-Path $Pfad 'Logs'
+    foreach ($ordner in $Pfad, $logs) {
+        if (-not (Test-Path -LiteralPath $ordner)) {
+            New-Item -Path $ordner -ItemType Directory -Force | Out-Null
+        }
+        if ((Get-Item -LiteralPath $ordner -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+            throw "$ordner ist eine Verknuepfung und wird nicht verwendet."
+        }
+    }
+
+    # Feste SIDs statt Gruppennamen, damit es auf jeder Windows-Sprache funktioniert
+    $system   = '*S-1-5-18'
+    $admins   = '*S-1-5-32-544'
+    $benutzer = '*S-1-5-32-545'
+    $schritte = @(
+        , @($Pfad, '/setowner', $admins, '/T', '/C', '/L', '/Q')
+        , @($Pfad, '/reset', '/L', '/Q')
+        , @($Pfad, '/inheritance:r', '/grant:r', "${system}:(OI)(CI)F", "${admins}:(OI)(CI)F", "${benutzer}:(OI)(CI)RX", '/Q')
+        , @((Join-Path $Pfad '*'), '/reset', '/T', '/C', '/L', '/Q')
+        # Benutzer duerfen in Logs schreiben, den Ordner selbst aber nicht loeschen
+        , @($logs, '/grant', "${benutzer}:(OI)(CI)(IO)M", "${benutzer}:(RX,WD,AD)", '/L', '/Q')
+    )
+    foreach ($argumente in $schritte) {
+        & icacls.exe @argumente | Out-Null
+        if ($LASTEXITCODE -ne 0) {
+            throw "Rechte konnten nicht gesetzt werden: icacls $($argumente -join ' ')"
+        }
+    }
+
+    # Nicht loeschbare Datei: Ein Ordner mit Inhalt laesst sich nicht in eine Verknuepfung umwandeln
+    $marke = Join-Path $logs '.geschuetzt'
+    if (-not (Test-Path -LiteralPath $marke)) {
+        New-Item -Path $marke -ItemType File -Force | Out-Null
+    }
+    & icacls.exe $marke /inheritance:r /grant:r "${system}:F" "${admins}:F" "${benutzer}:R" /Q | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Rechte konnten nicht gesetzt werden: $marke"
+    }
+}
+
+function Test-ScriptOrdnerGeschuetzt {
+    param([string]$Pfad = 'C:\Users\Public\10020115_WinScripts')
+
+    if (-not (Test-Path -LiteralPath $Pfad)) { return $false }
+
+    $vertraut  = 'S-1-5-18', 'S-1-5-32-544'
+    $schreiben = [Security.AccessControl.FileSystemRights]'CreateFiles, CreateDirectories, Delete, DeleteSubdirectoriesAndFiles, ChangePermissions, TakeOwnership'
+    $acl = Get-Acl -LiteralPath $Pfad
+    if (-not $acl.AreAccessRulesProtected) { return $false }
+    if ($vertraut -notcontains $acl.GetOwner([Security.Principal.SecurityIdentifier]).Value) { return $false }
+
+    $fremd = @($acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) |
+        Where-Object {
+            $_.AccessControlType -eq 'Allow' -and
+            $vertraut -notcontains $_.IdentityReference.Value -and
+            ($_.FileSystemRights -band $schreiben)
+        })
+    return $fremd.Count -eq 0
+}
+
 function Initialize-PackageInfrastructure {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -77,4 +140,4 @@ function Get-Konfiguration {
     return $konfiguration
 }
 
-Export-ModuleMember -Function Test-IsAdmin, Get-InstalledProgram, Initialize-PackageInfrastructure, Get-Konfiguration
+Export-ModuleMember -Function Test-IsAdmin, Get-InstalledProgram, Initialize-PackageInfrastructure, Get-Konfiguration, Protect-ScriptOrdner, Test-ScriptOrdnerGeschuetzt

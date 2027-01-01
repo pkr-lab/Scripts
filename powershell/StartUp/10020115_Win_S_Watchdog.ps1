@@ -62,6 +62,15 @@ function Get-AutoRunScript {
 Initialize-Logger -Level "INFO" -FileName "log_$(Get-Date -Format 'yyyy-MM-dd_HH-mm-ss').log"
 Write-Log -Level INFO -Message "Starte kombinierten Import- und WatchDog-Prozess."
 
+if (Test-IsAdmin) {
+    try {
+        Protect-ScriptOrdner
+    } catch {
+        Write-Log -Level "ERROR" -Message "Abbruch: Skriptordner konnte nicht geschuetzt werden: $($_.Exception.Message)"
+        exit 1
+    }
+}
+
 # ---------------------------------------------------------
 # 0. Konfiguration
 # ---------------------------------------------------------
